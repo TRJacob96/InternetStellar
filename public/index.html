@@ -2,361 +2,291 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Browser</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Browser</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --chrome:#dee1e6;--chrome-dark:#c8cdd5;--white:#fff;
-  --accent:#1a73e8;--text:#202124;--muted:#5f6368;
-  --toolbar-h:44px;--tab-h:36px;
-}
-html,body{height:100%;background:#3c4043;display:flex;align-items:center;justify-content:center}
-.browser{
-  width:98vw;max-width:1100px;height:94vh;
+html,body{height:100%;background:#202124;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+
+.window{
+  width:98vw;max-width:1340px;height:94vh;
+  display:flex;flex-direction:column;
   border-radius:10px;overflow:hidden;
-  box-shadow:0 24px 64px rgba(0,0,0,.55);
-  display:flex;flex-direction:column;background:#fff;
+  box-shadow:0 24px 64px rgba(0,0,0,.6);
 }
 
-/* title bar */
-.title-bar{background:var(--chrome);display:flex;align-items:flex-end;padding:8px 0 0;user-select:none}
-.wm{display:flex;gap:6px;align-items:center;padding:0 12px 8px}
+/* Title bar */
+.titlebar{background:#dee1e6;display:flex;align-items:flex-end;padding:8px 0 0;user-select:none}
+.wm{display:flex;gap:6px;padding:0 12px 8px}
 .wm span{width:12px;height:12px;border-radius:50%}
 .wm .c{background:#ff5f57}.wm .m{background:#febc2e}.wm .x{background:#28c840}
-.tabs{display:flex;align-items:flex-end;flex:1;overflow:hidden;gap:0}
-.tab{
-  display:flex;align-items:center;gap:6px;
-  height:var(--tab-h);min-width:60px;max-width:200px;flex:1;
-  background:var(--chrome);border-radius:8px 8px 0 0;
-  padding:0 10px;cursor:pointer;font-size:12px;color:#555;
-  transition:background .12s;position:relative;
-}
-.tab:hover:not(.active){background:#cdd0d7}
-.tab.active{background:var(--white);color:var(--text);z-index:1}
+.tab{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;background:#fff;border-radius:8px 8px 0 0;flex:1;max-width:280px;min-width:0}
 .tab-fav{font-size:13px;flex-shrink:0}
-.tab-title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab-x{width:18px;height:18px;border-radius:50%;border:none;background:transparent;cursor:pointer;
-        display:flex;align-items:center;justify-content:center;font-size:12px;color:#888;flex-shrink:0}
-.tab-x:hover{background:#bcc0c7;color:#333}
-.new-tab{width:30px;height:30px;border-radius:50%;border:none;background:transparent;cursor:pointer;
-         font-size:17px;color:#666;display:flex;align-items:center;justify-content:center;align-self:center;margin:0 4px 2px}
-.new-tab:hover{background:var(--chrome-dark)}
+.tab-lbl{font-size:12px;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 
-/* toolbar */
-.toolbar{
-  height:var(--toolbar-h);background:var(--white);
-  display:flex;align-items:center;gap:4px;padding:0 8px;
-  border-bottom:1px solid #dadce0;
-}
-.nav{width:34px;height:34px;border-radius:50%;border:none;background:transparent;cursor:pointer;
-     display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:17px}
-.nav:hover:not(:disabled){background:#e8eaed}
-.nav:disabled{opacity:.35;cursor:default}
-.omni-wrap{
-  flex:1;display:flex;align-items:center;gap:6px;
-  background:#f1f3f4;border-radius:22px;padding:0 14px;height:34px;
-  border:1.5px solid transparent;transition:all .2s;
-}
-.omni-wrap:focus-within{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(26,115,232,.18)}
-.lock{font-size:12px;color:#188038;flex-shrink:0}
-#omni{flex:1;border:none;background:transparent;outline:none;font-size:13px;color:var(--text)}
-.menu{width:34px;height:34px;border-radius:50%;border:none;background:transparent;cursor:pointer;
-      display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:20px;letter-spacing:1px}
-.menu:hover{background:#e8eaed}
+/* Toolbar */
+.toolbar{height:44px;background:#fff;display:flex;align-items:center;gap:4px;padding:0 10px;border-bottom:1px solid #dadce0;flex-shrink:0}
+.nb{width:34px;height:34px;border-radius:50%;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;font-size:17px}
+.nb:hover:not(:disabled){background:#e8eaed}
+.nb:disabled{opacity:.35;cursor:default}
+.omni{flex:1;display:flex;align-items:center;gap:8px;background:#f1f3f4;border-radius:22px;padding:0 14px;height:34px;border:1.5px solid transparent;transition:all .2s}
+.omni:focus-within{background:#fff;border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.18)}
+.lock{font-size:12px;color:#188038}
+#urlBar{flex:1;border:none;background:transparent;outline:none;font-size:13px;color:#202124}
+.mbtn{width:34px;height:34px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:#5f6368;font-size:20px;display:flex;align-items:center;justify-content:center}
+.mbtn:hover{background:#e8eaed}
 
-/* bookmarks */
-.bm-bar{
-  height:28px;background:var(--white);padding:0 8px;
-  display:flex;align-items:center;gap:2px;border-bottom:1px solid #dadce0;
-}
+/* Bookmarks */
+.bm-bar{height:28px;background:#fff;padding:0 8px;display:flex;align-items:center;gap:2px;border-bottom:1px solid #dadce0;flex-shrink:0;overflow:hidden}
 .bm{display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:4px;cursor:pointer;font-size:12px;color:#3c4043;white-space:nowrap;border:none;background:none}
 .bm:hover{background:#e8eaed}
 
-/* loading bar */
-.load-bar{height:3px;background:var(--accent);position:relative;top:0;width:0;transition:width .4s,opacity .3s}
+/* Loading bar */
+.lbar{height:3px;background:#1a73e8;width:0;opacity:1;flex-shrink:0}
 
-/* page */
-.page-area{flex:1;position:relative;overflow:hidden;background:#fff}
-#frame{width:100%;height:100%;border:none;display:block}
-.spinner{
-  position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:14px;color:var(--muted);
-  font-size:14px;background:#fff;pointer-events:none;opacity:0;transition:opacity .2s;
-}
-.spinner.show{opacity:1;pointer-events:auto}
-.spin-ring{
-  width:40px;height:40px;border:3px solid #e8eaed;
-  border-top-color:var(--accent);border-radius:50%;
-  animation:spin .8s linear infinite;
-}
+/* Viewport */
+.vwrap{flex:1;position:relative;overflow:hidden;background:#fff;display:flex}
+#vp{width:100%;height:100%;display:block;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.97);color:#5f6368;font-size:14px;transition:opacity .3s}
+.overlay.gone{opacity:0;pointer-events:none}
+.ring{width:38px;height:38px;border:3px solid #e8eaed;border-top-color:#1a73e8;border-radius:50%;animation:spin .75s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+.overlay p{font-size:13px;color:#9aa0a6;margin-top:4px}
 
-/* status bar */
-.status{height:20px;background:#f1f3f4;border-top:1px solid #dadce0;
-        padding:0 10px;display:flex;align-items:center;font-size:11px;color:#80868b;
-        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Ripple */
+.ripple{position:absolute;border-radius:50%;background:rgba(26,115,232,.3);pointer-events:none;width:16px;height:16px;transform:scale(0);animation:rip .4s ease-out forwards}
+@keyframes rip{to{transform:scale(4);opacity:0}}
 
-/* dropdown menu */
-.dropdown{
-  position:fixed;background:#fff;border-radius:8px;
-  box-shadow:0 4px 20px rgba(0,0,0,.2);z-index:999;
-  min-width:180px;padding:4px 0;font-size:13px;
-}
-.dd-item{padding:8px 16px;cursor:pointer;color:var(--text);display:flex;align-items:center;gap:10px}
-.dd-item:hover{background:#f1f3f4}
-.dd-sep{height:1px;background:#e0e0e0;margin:4px 0}
+/* Status */
+.statusbar{height:20px;background:#f1f3f4;border-top:1px solid #dadce0;padding:0 10px;display:flex;align-items:center;font-size:11px;color:#80868b;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-@media(max-width:600px){
-  html,body{align-items:flex-start}
-  .browser{width:100vw;height:100vh;border-radius:0}
-}
+/* Error toast */
+.toast{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90%;text-overflow:ellipsis;overflow:hidden}
+.toast.show{opacity:1}
+
+#kbProxy{position:fixed;opacity:0;pointer-events:none;top:-9999px}
 </style>
 </head>
 <body>
-<div class="browser" id="browser">
+<div class="window">
 
-  <!-- Title bar + Tabs -->
-  <div class="title-bar">
+  <div class="titlebar">
     <div class="wm"><span class="c"></span><span class="m"></span><span class="x"></span></div>
-    <div class="tabs" id="tabs"></div>
-    <button class="new-tab" id="btnNew" title="New tab">+</button>
-  </div>
-
-  <!-- Toolbar -->
-  <div class="toolbar">
-    <button class="nav" id="btnBack"   title="Back"    disabled>&#8592;</button>
-    <button class="nav" id="btnFwd"    title="Forward" disabled>&#8594;</button>
-    <button class="nav" id="btnReload" title="Reload">&#8635;</button>
-    <div class="omni-wrap">
-      <span class="lock" id="lockIcon">🔒</span>
-      <input id="omni" placeholder="Enter a URL and press Enter…" spellcheck="false" autocomplete="off">
+    <div class="tab">
+      <span class="tab-fav" id="tabFav">🌐</span>
+      <span class="tab-lbl" id="tabLbl">New Tab</span>
     </div>
-    <button class="menu" id="btnMenu" title="Menu">⋮</button>
   </div>
 
-  <!-- Bookmarks bar -->
+  <div class="toolbar">
+    <button class="nb" id="btnBack"   disabled>&#8592;</button>
+    <button class="nb" id="btnFwd"    disabled>&#8594;</button>
+    <button class="nb" id="btnReload">&#8635;</button>
+    <div class="omni">
+      <span class="lock" id="lockIcon">🔒</span>
+      <input id="urlBar" placeholder="Enter a URL and press Enter…" spellcheck="false" autocomplete="off">
+    </div>
+    <button class="mbtn">⋮</button>
+  </div>
+
   <div class="bm-bar">
+    <button class="bm" data-url="https://google.com">🔍 Google</button>
     <button class="bm" data-url="https://en.wikipedia.org/wiki/Main_Page">📖 Wikipedia</button>
-    <button class="bm" data-url="https://example.com">🌐 Example.com</button>
-    <button class="bm" data-url="https://news.ycombinator.com">🟠 Hacker News</button>
-    <button class="bm" data-url="https://httpbin.org">🛠 HTTPBin</button>
-    <button class="bm" data-url="https://neverssl.com">🔓 NeverSSL</button>
+    <button class="bm" data-url="https://news.ycombinator.com">🟠 HN</button>
+    <button class="bm" data-url="https://youtube.com">▶️ YouTube</button>
+    <button class="bm" data-url="https://github.com">🐱 GitHub</button>
+    <button class="bm" data-url="https://reddit.com">🔴 Reddit</button>
   </div>
 
-  <!-- Loading bar -->
-  <div class="load-bar" id="loadBar"></div>
+  <div class="lbar" id="lbar"></div>
 
-  <!-- Page area -->
-  <div class="page-area">
-    <iframe id="frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-    <div class="spinner" id="spinner"><div class="spin-ring"></div><span id="spinnerText">Loading…</span></div>
+  <div class="vwrap" id="vwrap">
+    <canvas id="vp"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="ring"></div>
+      <span id="overlayMsg">Starting browser engine…</span>
+      <p>This may take 10–20 seconds on first load</p>
+    </div>
+    <div class="toast" id="toast"></div>
   </div>
 
-  <!-- Status bar -->
-  <div class="status" id="status">Ready — enter a URL above or click a bookmark</div>
+  <div class="statusbar" id="statusbar">Connecting…</div>
 </div>
 
+<input id="kbProxy" type="text" autocomplete="off" spellcheck="false">
+
 <script>
-// ── State ───────────────────────────────────────────────────────────────────
-let tabs   = [];
-let active = null;
-let tabId  = 0;
+const VW = 1280, VH = 720;
 
-// ── Tab ──────────────────────────────────────────────────────────────────────
-function newTab(url) {
-  const id = ++tabId;
-  const t = { id, url: url || '', hist: url ? [url] : [], hi: -1, title: 'New Tab', icon: '🌐' };
-  if (url) { t.hist = [url]; t.hi = 0; }
-  tabs.push(t);
-  activateTab(id);
-}
+const vp     = document.getElementById('vp');
+const ctx    = vp.getContext('2d');
+vp.width = VW; vp.height = VH;
 
-function activateTab(id) {
-  active = id;
-  renderTabs();
-  renderPage();
-}
+const overlay    = document.getElementById('overlay');
+const overlayMsg = document.getElementById('overlayMsg');
+const lbar       = document.getElementById('lbar');
+const urlBar     = document.getElementById('urlBar');
+const lockIcon   = document.getElementById('lockIcon');
+const tabLbl     = document.getElementById('tabLbl');
+const tabFav     = document.getElementById('tabFav');
+const statusbar  = document.getElementById('statusbar');
+const kbProxy    = document.getElementById('kbProxy');
+const vwrap      = document.getElementById('vwrap');
+const toastEl    = document.getElementById('toast');
 
-function closeTab(id, e) {
-  e && e.stopPropagation();
-  const i = tabs.findIndex(t => t.id === id);
-  tabs.splice(i, 1);
-  if (!tabs.length) { newTab(''); return; }
-  if (active === id) activateTab(tabs[Math.min(i, tabs.length-1)].id);
-  else renderTabs();
-}
+let ready = false;
+let histBack = false, histFwd = false;
 
-function tab() { return tabs.find(t => t.id === active); }
+// ── WebSocket ───────────────────────────────────────────────────────────────
+const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+const ws = new WebSocket(`${proto}//${location.host}`);
 
-// ── Navigation ───────────────────────────────────────────────────────────────
-function navigate(raw, push = true) {
-  const t = tab();
-  if (!t) return;
-  let url = raw.trim();
-  if (!url) return;
-  // Add scheme if missing
-  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+ws.onopen  = () => setStatus('Browser engine starting…');
+ws.onclose = () => {
+  ready = false;
+  overlay.classList.remove('gone');
+  overlayMsg.textContent = 'Disconnected — reload to reconnect';
+  document.querySelector('.ring').style.animation = 'none';
+  document.querySelector('.ring').style.borderTopColor = '#d93025';
+};
 
-  if (push) { t.hist = t.hist.slice(0, t.hi + 1); t.hist.push(url); t.hi = t.hist.length - 1; }
-  t.url = url;
-  t.title = new URL(url).hostname;
-  t.icon  = '🌐';
-  renderTabs();
-  updateToolbar();
-  loadUrl(url);
-}
+ws.onmessage = ({ data }) => {
+  const msg = JSON.parse(data);
 
-function goBack() {
-  const t = tab(); if (!t || t.hi <= 0) return;
-  t.hi--; navigate(t.hist[t.hi], false);
-}
-function goFwd() {
-  const t = tab(); if (!t || t.hi >= t.hist.length - 1) return;
-  t.hi++; navigate(t.hist[t.hi], false);
-}
-
-// ── Load ─────────────────────────────────────────────────────────────────────
-function loadUrl(url) {
-  const frame   = document.getElementById('frame');
-  const spinner = document.getElementById('spinner');
-  document.getElementById('spinnerText').textContent = 'Loading ' + new URL(url).hostname + '…';
-  document.getElementById('lockIcon').textContent = url.startsWith('https') ? '🔒' : '🔓';
-  document.getElementById('omni').value = url;
-  spinner.classList.add('show');
-  startLoadBar();
-  frame.src = '/proxy?url=' + encodeURIComponent(url);
-  setStatus(url);
-}
-
-function startLoadBar() {
-  const b = document.getElementById('loadBar');
-  b.style.transition = 'none'; b.style.width = '0'; b.style.opacity = '1';
-  setTimeout(() => { b.style.transition = 'width .5s'; b.style.width = '65%'; }, 10);
-}
-function finishLoadBar() {
-  const b = document.getElementById('loadBar');
-  b.style.width = '100%';
-  setTimeout(() => { b.style.transition = 'opacity .3s'; b.style.opacity = '0'; }, 400);
-  setTimeout(() => { b.style.width = '0'; b.style.opacity = '1'; }, 750);
-}
-
-// ── Render ────────────────────────────────────────────────────────────────────
-function renderTabs() {
-  document.getElementById('tabs').innerHTML = tabs.map(t =>
-    `<div class="tab${t.id===active?' active':''}" onclick="activateTab(${t.id})">
-      <span class="tab-fav">${t.icon}</span>
-      <span class="tab-title">${esc(t.title)}</span>
-      <button class="tab-x" onclick="closeTab(${t.id},event)" title="Close">×</button>
-    </div>`
-  ).join('');
-}
-
-function renderPage() {
-  const t = tab();
-  const frame   = document.getElementById('frame');
-  const spinner = document.getElementById('spinner');
-  updateToolbar();
-  if (!t || !t.url) {
-    frame.src = 'about:blank';
-    spinner.classList.remove('show');
-    document.getElementById('omni').value = '';
-    document.getElementById('lockIcon').textContent = '';
-    setStatus('Ready — enter a URL above or click a bookmark');
+  if (msg.type === 'ready') {
+    ready = true;
+    overlay.classList.add('gone');
+    setStatus('Ready');
     return;
   }
-  loadUrl(t.url);
+
+  if (msg.type === 'frame') {
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, 0, 0); endLoad(); };
+    img.src = 'data:image/jpeg;base64,' + msg.img;
+
+    if (msg.url && msg.url !== 'about:blank') {
+      urlBar.value = msg.url;
+      lockIcon.textContent = msg.url.startsWith('https') ? '🔒' : '🔓';
+      const host = (() => { try { return new URL(msg.url).hostname; } catch { return msg.url; } })();
+      tabLbl.textContent = msg.title || host;
+    }
+    return;
+  }
+
+  if (msg.type === 'error') {
+    showToast('⚠ ' + msg.message);
+    endLoad();
+  }
+};
+
+function send(obj) { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+// ── Load bar ────────────────────────────────────────────────────────────────
+let loadTimer;
+function startLoad(label) {
+  clearTimeout(loadTimer);
+  if (label) overlayMsg.textContent = label;
+  lbar.style.transition = 'none'; lbar.style.width = '0'; lbar.style.opacity = '1';
+  setTimeout(() => { lbar.style.transition = 'width .5s'; lbar.style.width = '65%'; }, 10);
+}
+function endLoad() {
+  lbar.style.transition = 'width .3s'; lbar.style.width = '100%';
+  loadTimer = setTimeout(() => { lbar.style.transition = 'opacity .3s'; lbar.style.opacity = '0'; }, 350);
 }
 
-function updateToolbar() {
-  const t = tab();
-  document.getElementById('btnBack').disabled  = !t || t.hi <= 0;
-  document.getElementById('btnFwd').disabled   = !t || t.hi >= t.hist.length - 1;
+// ── Helpers ─────────────────────────────────────────────────────────────────
+function setStatus(t) { statusbar.textContent = t; }
+
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3500);
 }
 
-function setStatus(msg) {
-  document.getElementById('status').textContent = msg;
+function coords(e) {
+  const r = vp.getBoundingClientRect();
+  return {
+    x: Math.round((e.clientX - r.left)  * (VW / r.width)),
+    y: Math.round((e.clientY - r.top)   * (VH / r.height)),
+  };
 }
 
-function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function ripple(cx, cy) {
+  const r = vwrap.getBoundingClientRect();
+  const d = document.createElement('div');
+  d.className = 'ripple';
+  d.style.cssText = `left:${cx - r.left - 8}px;top:${cy - r.top - 8}px`;
+  vwrap.appendChild(d);
+  setTimeout(() => d.remove(), 420);
+}
 
-// ── Event wiring ──────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  const frame = document.getElementById('frame');
-
-  // iframe load
-  frame.addEventListener('load', () => {
-    document.getElementById('spinner').classList.remove('show');
-    finishLoadBar();
-    try {
-      const t = tab();
-      if (t) {
-        // Try to read title from frame (same-origin only; cross-origin silently fails)
-        const ft = frame.contentDocument?.title;
-        if (ft) { t.title = ft; renderTabs(); }
-      }
-    } catch {}
-    setStatus('Done');
-  });
-
-  // Messages from injected script inside proxy pages
-  window.addEventListener('message', e => {
-    if (e.data?.type === 'navigate' && e.data.url) navigate(e.data.url);
-  });
-
-  // Nav buttons
-  document.getElementById('btnBack').addEventListener('click', goBack);
-  document.getElementById('btnFwd').addEventListener('click', goFwd);
-  document.getElementById('btnReload').addEventListener('click', () => {
-    const t = tab(); if (t?.url) loadUrl(t.url);
-  });
-
-  // Omnibox
-  const omni = document.getElementById('omni');
-  omni.addEventListener('focus', () => omni.select());
-  omni.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { navigate(omni.value); omni.blur(); }
-    if (e.key === 'Escape') omni.blur();
-  });
-
-  // New tab
-  document.getElementById('btnNew').addEventListener('click', () => newTab(''));
-
-  // Bookmarks
-  document.querySelectorAll('.bm[data-url]').forEach(el =>
-    el.addEventListener('click', () => navigate(el.dataset.url))
-  );
-
-  // Menu
-  document.getElementById('btnMenu').addEventListener('click', e => {
-    const existing = document.querySelector('.dropdown');
-    if (existing) { existing.remove(); return; }
-    const m = document.createElement('div');
-    m.className = 'dropdown';
-    m.innerHTML = `
-      <div class="dd-item" data-url="">➕ New Tab</div>
-      <div class="dd-sep"></div>
-      <div class="dd-item" data-url="https://en.wikipedia.org/wiki/Main_Page">📖 Wikipedia</div>
-      <div class="dd-item" data-url="https://news.ycombinator.com">🟠 Hacker News</div>
-      <div class="dd-item" data-url="https://example.com">🌐 Example.com</div>
-      <div class="dd-item" data-url="https://neverssl.com">🔓 NeverSSL</div>`;
-    m.querySelectorAll('.dd-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const u = item.dataset.url;
-        if (u === '') newTab('');
-        else navigate(u);
-        m.remove();
-      });
-    });
-    const r = document.getElementById('btnMenu').getBoundingClientRect();
-    m.style.cssText = `right:12px;top:${r.bottom+4}px`;
-    document.getElementById('browser').appendChild(m);
-    setTimeout(() => document.addEventListener('click', () => m.remove(), {once:true}), 0);
-  });
-
-  // Start with an empty tab
-  newTab('');
+// ── Mouse ───────────────────────────────────────────────────────────────────
+vp.addEventListener('click', e => {
+  if (!ready) return;
+  const { x, y } = coords(e);
+  send({ type: 'click', x, y });
+  kbProxy.focus();
+  ripple(e.clientX, e.clientY);
+  setStatus(`Click (${x}, ${y})`);
 });
+
+let moveThrottle = 0;
+vp.addEventListener('mousemove', e => {
+  if (!ready || Date.now() - moveThrottle < 50) return;
+  moveThrottle = Date.now();
+  const { x, y } = coords(e);
+  send({ type: 'mousemove', x, y });
+  setStatus(`${x}, ${y}`);
+});
+
+vp.addEventListener('wheel', e => {
+  if (!ready) return;
+  e.preventDefault();
+  send({ type: 'scroll', dx: e.deltaX, dy: e.deltaY });
+}, { passive: false });
+
+vp.addEventListener('contextmenu', e => e.preventDefault());
+
+// ── Keyboard ────────────────────────────────────────────────────────────────
+kbProxy.addEventListener('keydown', e => {
+  if (!ready) return;
+  if (e.key === 'Tab') e.preventDefault();
+  send({ type: 'keydown', key: e.key });
+});
+kbProxy.addEventListener('keyup', e => {
+  if (!ready) return;
+  send({ type: 'keyup', key: e.key });
+});
+
+// ── URL bar ─────────────────────────────────────────────────────────────────
+urlBar.addEventListener('focus', () => urlBar.select());
+urlBar.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  let url = urlBar.value.trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  send({ type: 'navigate', url });
+  startLoad('Loading…');
+  urlBar.blur(); kbProxy.focus();
+});
+
+// ── Nav buttons ──────────────────────────────────────────────────────────────
+document.getElementById('btnBack').addEventListener('click', () => { send({ type: 'back' }); startLoad(); });
+document.getElementById('btnFwd').addEventListener('click',  () => { send({ type: 'forward' }); startLoad(); });
+document.getElementById('btnReload').addEventListener('click', () => { send({ type: 'reload' }); startLoad('Reloading…'); });
+
+// ── Bookmarks ────────────────────────────────────────────────────────────────
+document.querySelectorAll('.bm[data-url]').forEach(el =>
+  el.addEventListener('click', () => {
+    const url = el.dataset.url;
+    send({ type: 'navigate', url });
+    urlBar.value = url;
+    startLoad('Loading…');
+    kbProxy.focus();
+  })
+);
 </script>
 </body>
 </html>
