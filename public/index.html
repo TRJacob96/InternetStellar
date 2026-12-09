@@ -6,17 +6,11 @@
 <title>Cloud Browser</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#202124;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
-
-.window{
-  width:98vw;max-width:1340px;height:94vh;
-  display:flex;flex-direction:column;
-  border-radius:10px;overflow:hidden;
-  box-shadow:0 24px 64px rgba(0,0,0,.6);
-}
+html,body{height:100%;background:#202124;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;overflow:hidden}
+.window{width:100vw;height:100vh;display:flex;flex-direction:column;background:#fff}
 
 /* Title bar */
-.titlebar{background:#dee1e6;display:flex;align-items:flex-end;padding:8px 0 0;user-select:none}
+.titlebar{background:#dee1e6;display:flex;align-items:flex-end;padding:8px 0 0;user-select:none;flex-shrink:0}
 .wm{display:flex;gap:6px;padding:0 12px 8px}
 .wm span{width:12px;height:12px;border-radius:50%}
 .wm .c{background:#ff5f57}.wm .m{background:#febc2e}.wm .x{background:#28c840}
@@ -27,44 +21,45 @@ html,body{height:100%;background:#202124;display:flex;align-items:center;justify
 /* Toolbar */
 .toolbar{height:44px;background:#fff;display:flex;align-items:center;gap:4px;padding:0 10px;border-bottom:1px solid #dadce0;flex-shrink:0}
 .nb{width:34px;height:34px;border-radius:50%;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;font-size:17px}
-.nb:hover:not(:disabled){background:#e8eaed}
-.nb:disabled{opacity:.35;cursor:default}
-.omni{flex:1;display:flex;align-items:center;gap:8px;background:#f1f3f4;border-radius:22px;padding:0 14px;height:34px;border:1.5px solid transparent;transition:all .2s}
+.nb:hover:not([disabled]){background:#e8eaed}
+.nb[disabled]{opacity:.35;pointer-events:none}
+.omni{flex:1;display:flex;align-items:center;gap:8px;background:#f1f3f4;border-radius:22px;padding:0 14px;height:34px;border:1.5px solid transparent;transition:all .15s}
 .omni:focus-within{background:#fff;border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.18)}
-.lock{font-size:12px;color:#188038}
-#urlBar{flex:1;border:none;background:transparent;outline:none;font-size:13px;color:#202124}
+.lock{font-size:12px;flex-shrink:0}
+#urlBar{flex:1;border:none;background:transparent;outline:none;font-size:14px;color:#202124}
 .mbtn{width:34px;height:34px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:#5f6368;font-size:20px;display:flex;align-items:center;justify-content:center}
 .mbtn:hover{background:#e8eaed}
 
 /* Bookmarks */
-.bm-bar{height:28px;background:#fff;padding:0 8px;display:flex;align-items:center;gap:2px;border-bottom:1px solid #dadce0;flex-shrink:0;overflow:hidden}
-.bm{display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:4px;cursor:pointer;font-size:12px;color:#3c4043;white-space:nowrap;border:none;background:none}
+.bm-bar{height:30px;background:#fff;padding:0 8px;display:flex;align-items:center;gap:2px;border-bottom:1px solid #dadce0;flex-shrink:0;overflow:hidden}
+.bm{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:12px;color:#3c4043;white-space:nowrap;border:none;background:none}
 .bm:hover{background:#e8eaed}
 
 /* Loading bar */
-.lbar{height:3px;background:#1a73e8;width:0;opacity:1;flex-shrink:0}
+.lbar{height:3px;background:#1a73e8;width:0;transition:width .4s,opacity .3s;flex-shrink:0}
 
 /* Viewport */
-.vwrap{flex:1;position:relative;overflow:hidden;background:#fff;display:flex}
-#vp{width:100%;height:100%;display:block;cursor:crosshair}
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(255,255,255,.97);color:#5f6368;font-size:14px;transition:opacity .3s}
+.vwrap{flex:1;position:relative;overflow:hidden;background:#f8f9fa;display:flex;align-items:center;justify-content:center}
+#vp{max-width:100%;max-height:100%;display:block;cursor:default}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fff;color:#5f6368;font-size:14px;transition:opacity .3s;z-index:10}
 .overlay.gone{opacity:0;pointer-events:none}
-.ring{width:38px;height:38px;border:3px solid #e8eaed;border-top-color:#1a73e8;border-radius:50%;animation:spin .75s linear infinite}
+.ring{width:40px;height:40px;border:3px solid #e8eaed;border-top-color:#1a73e8;border-radius:50%;animation:spin .75s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.overlay p{font-size:13px;color:#9aa0a6;margin-top:4px}
+.overlay-title{font-size:16px;color:#202124;font-weight:500}
+.overlay-sub{font-size:13px;color:#9aa0a6}
 
 /* Ripple */
-.ripple{position:absolute;border-radius:50%;background:rgba(26,115,232,.3);pointer-events:none;width:16px;height:16px;transform:scale(0);animation:rip .4s ease-out forwards}
-@keyframes rip{to{transform:scale(4);opacity:0}}
+.ripple{position:absolute;border-radius:50%;background:rgba(26,115,232,.25);pointer-events:none;width:20px;height:20px;transform:scale(0);animation:rip .45s ease-out forwards}
+@keyframes rip{to{transform:scale(5);opacity:0}}
 
-/* Status */
-.statusbar{height:20px;background:#f1f3f4;border-top:1px solid #dadce0;padding:0 10px;display:flex;align-items:center;font-size:11px;color:#80868b;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Error toast */
-.toast{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90%;text-overflow:ellipsis;overflow:hidden}
+/* Toast */
+.toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;z-index:20}
 .toast.show{opacity:1}
 
-#kbProxy{position:fixed;opacity:0;pointer-events:none;top:-9999px}
+/* Status */
+.statusbar{height:22px;background:#f1f3f4;border-top:1px solid #dadce0;padding:0 12px;display:flex;align-items:center;font-size:11px;color:#80868b;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#kb{position:fixed;opacity:0;pointer-events:none;top:-9999px;left:-9999px}
 </style>
 </head>
 <body>
@@ -79,23 +74,24 @@ html,body{height:100%;background:#202124;display:flex;align-items:center;justify
   </div>
 
   <div class="toolbar">
-    <button class="nb" id="btnBack"   disabled>&#8592;</button>
-    <button class="nb" id="btnFwd"    disabled>&#8594;</button>
-    <button class="nb" id="btnReload">&#8635;</button>
+    <button class="nb" id="btnBack"   title="Back (Alt+Left)"    disabled>&#8592;</button>
+    <button class="nb" id="btnFwd"    title="Forward (Alt+Right)" disabled>&#8594;</button>
+    <button class="nb" id="btnReload" title="Reload (F5)">&#8635;</button>
     <div class="omni">
       <span class="lock" id="lockIcon">🔒</span>
-      <input id="urlBar" placeholder="Enter a URL and press Enter…" spellcheck="false" autocomplete="off">
+      <input id="urlBar" placeholder="Search or enter web address" spellcheck="false" autocomplete="off">
     </div>
-    <button class="mbtn">⋮</button>
+    <button class="mbtn" title="Menu">⋮</button>
   </div>
 
   <div class="bm-bar">
     <button class="bm" data-url="https://google.com">🔍 Google</button>
     <button class="bm" data-url="https://en.wikipedia.org/wiki/Main_Page">📖 Wikipedia</button>
-    <button class="bm" data-url="https://news.ycombinator.com">🟠 HN</button>
+    <button class="bm" data-url="https://news.ycombinator.com">🟠 Hacker News</button>
     <button class="bm" data-url="https://youtube.com">▶️ YouTube</button>
     <button class="bm" data-url="https://github.com">🐱 GitHub</button>
     <button class="bm" data-url="https://reddit.com">🔴 Reddit</button>
+    <button class="bm" data-url="https://x.com">𝕏 X</button>
   </div>
 
   <div class="lbar" id="lbar"></div>
@@ -103,113 +99,143 @@ html,body{height:100%;background:#202124;display:flex;align-items:center;justify
   <div class="vwrap" id="vwrap">
     <canvas id="vp"></canvas>
     <div class="overlay" id="overlay">
-      <div class="ring"></div>
-      <span id="overlayMsg">Starting browser engine…</span>
-      <p>This may take 10–20 seconds on first load</p>
+      <div class="ring" id="ring"></div>
+      <div class="overlay-title" id="overlayTitle">Starting Chrome…</div>
+      <div class="overlay-sub" id="overlaySub">First load takes 10–20 seconds on Render's free tier</div>
     </div>
     <div class="toast" id="toast"></div>
   </div>
 
-  <div class="statusbar" id="statusbar">Connecting…</div>
+  <div class="statusbar" id="statusbar">Connecting to browser engine…</div>
 </div>
 
-<input id="kbProxy" type="text" autocomplete="off" spellcheck="false">
+<input id="kb" type="text" autocomplete="off" spellcheck="false">
 
 <script>
+// ── Constants ────────────────────────────────────────────────────────────────
 const VW = 1280, VH = 720;
 
-const vp     = document.getElementById('vp');
-const ctx    = vp.getContext('2d');
-vp.width = VW; vp.height = VH;
+// ── Elements ─────────────────────────────────────────────────────────────────
+const vp          = document.getElementById('vp');
+const ctx         = vp.getContext('2d');
+const overlay     = document.getElementById('overlay');
+const overlayTitle= document.getElementById('overlayTitle');
+const overlaySub  = document.getElementById('overlaySub');
+const ring        = document.getElementById('ring');
+const lbar        = document.getElementById('lbar');
+const urlBar      = document.getElementById('urlBar');
+const lockIcon    = document.getElementById('lockIcon');
+const tabLbl      = document.getElementById('tabLbl');
+const tabFav      = document.getElementById('tabFav');
+const statusbar   = document.getElementById('statusbar');
+const kb          = document.getElementById('kb');
+const vwrap       = document.getElementById('vwrap');
+const toastEl     = document.getElementById('toast');
+const btnBack     = document.getElementById('btnBack');
+const btnFwd      = document.getElementById('btnFwd');
+const btnReload   = document.getElementById('btnReload');
 
-const overlay    = document.getElementById('overlay');
-const overlayMsg = document.getElementById('overlayMsg');
-const lbar       = document.getElementById('lbar');
-const urlBar     = document.getElementById('urlBar');
-const lockIcon   = document.getElementById('lockIcon');
-const tabLbl     = document.getElementById('tabLbl');
-const tabFav     = document.getElementById('tabFav');
-const statusbar  = document.getElementById('statusbar');
-const kbProxy    = document.getElementById('kbProxy');
-const vwrap      = document.getElementById('vwrap');
-const toastEl    = document.getElementById('toast');
+// Set canvas resolution
+vp.width  = VW;
+vp.height = VH;
 
 let ready = false;
-let histBack = false, histFwd = false;
 
-// ── WebSocket ───────────────────────────────────────────────────────────────
-const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-const ws = new WebSocket(`${proto}//${location.host}`);
+// ── WebSocket with auto-reconnect ────────────────────────────────────────────
+let ws, wsRetries = 0;
 
-ws.onopen  = () => setStatus('Browser engine starting…');
-ws.onclose = () => {
-  ready = false;
-  overlay.classList.remove('gone');
-  overlayMsg.textContent = 'Disconnected — reload to reconnect';
-  document.querySelector('.ring').style.animation = 'none';
-  document.querySelector('.ring').style.borderTopColor = '#d93025';
-};
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  ws = new WebSocket(`${proto}//${location.host}`);
 
-ws.onmessage = ({ data }) => {
-  const msg = JSON.parse(data);
+  ws.onopen = () => {
+    wsRetries = 0;
+    setStatus('Browser engine starting…');
+  };
 
-  if (msg.type === 'ready') {
-    ready = true;
-    overlay.classList.add('gone');
-    setStatus('Ready');
-    return;
-  }
+  ws.onmessage = ({ data }) => {
+    let msg;
+    try { msg = JSON.parse(data); } catch { return; }
 
-  if (msg.type === 'frame') {
-    const img = new Image();
-    img.onload = () => { ctx.drawImage(img, 0, 0); endLoad(); };
-    img.src = 'data:image/jpeg;base64,' + msg.img;
-
-    if (msg.url && msg.url !== 'about:blank') {
-      urlBar.value = msg.url;
-      lockIcon.textContent = msg.url.startsWith('https') ? '🔒' : '🔓';
-      const host = (() => { try { return new URL(msg.url).hostname; } catch { return msg.url; } })();
-      tabLbl.textContent = msg.title || host;
+    if (msg.type === 'ready') {
+      ready = true;
+      overlay.classList.add('gone');
+      setStatus('Ready');
+      return;
     }
-    return;
-  }
 
-  if (msg.type === 'error') {
-    showToast('⚠ ' + msg.message);
-    endLoad();
-  }
-};
+    if (msg.type === 'frame') {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0);
+        endLoad();
+      };
+      img.src = 'data:image/jpeg;base64,' + msg.img;
+      if (msg.url && msg.url !== 'about:blank') {
+        urlBar.value = msg.url;
+        lockIcon.textContent = msg.url.startsWith('https') ? '🔒' : '🔓';
+        try {
+          const h = new URL(msg.url).hostname;
+          tabLbl.textContent = msg.title || h;
+        } catch {}
+      }
+      return;
+    }
 
-function send(obj) { if (ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+    if (msg.type === 'error') {
+      showToast('⚠ ' + msg.message);
+      endLoad();
+    }
+  };
 
-// ── Load bar ────────────────────────────────────────────────────────────────
-let loadTimer;
-function startLoad(label) {
-  clearTimeout(loadTimer);
-  if (label) overlayMsg.textContent = label;
+  ws.onclose = () => {
+    ready = false;
+    overlay.classList.remove('gone');
+    if (wsRetries < 5) {
+      wsRetries++;
+      overlayTitle.textContent = 'Reconnecting…';
+      overlaySub.textContent = `Attempt ${wsRetries}/5`;
+      setTimeout(connect, 2000 * wsRetries);
+    } else {
+      ring.style.animation = 'none';
+      ring.style.borderTopColor = '#d93025';
+      overlayTitle.textContent = 'Disconnected';
+      overlaySub.textContent = 'Reload the page to try again';
+    }
+  };
+}
+
+function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+connect();
+
+// ── Load bar ─────────────────────────────────────────────────────────────────
+let lTimer;
+function startLoad() {
+  clearTimeout(lTimer);
   lbar.style.transition = 'none'; lbar.style.width = '0'; lbar.style.opacity = '1';
-  setTimeout(() => { lbar.style.transition = 'width .5s'; lbar.style.width = '65%'; }, 10);
+  requestAnimationFrame(() => { lbar.style.transition = 'width .5s'; lbar.style.width = '70%'; });
 }
 function endLoad() {
-  lbar.style.transition = 'width .3s'; lbar.style.width = '100%';
-  loadTimer = setTimeout(() => { lbar.style.transition = 'opacity .3s'; lbar.style.opacity = '0'; }, 350);
+  lbar.style.width = '100%';
+  lTimer = setTimeout(() => { lbar.style.transition = 'opacity .3s'; lbar.style.opacity = '0'; }, 350);
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────────────
 function setStatus(t) { statusbar.textContent = t; }
 
 let toastTimer;
 function showToast(msg) {
   toastEl.textContent = msg; toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3500);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4000);
 }
 
+// ── Coordinate mapping ────────────────────────────────────────────────────────
 function coords(e) {
   const r = vp.getBoundingClientRect();
   return {
-    x: Math.round((e.clientX - r.left)  * (VW / r.width)),
-    y: Math.round((e.clientY - r.top)   * (VH / r.height)),
+    x: Math.round((e.clientX - r.left) * (VW / r.width)),
+    y: Math.round((e.clientY - r.top)  * (VH / r.height)),
   };
 }
 
@@ -217,28 +243,33 @@ function ripple(cx, cy) {
   const r = vwrap.getBoundingClientRect();
   const d = document.createElement('div');
   d.className = 'ripple';
-  d.style.cssText = `left:${cx - r.left - 8}px;top:${cy - r.top - 8}px`;
+  d.style.cssText = `left:${cx - r.left - 10}px;top:${cy - r.top - 10}px`;
   vwrap.appendChild(d);
-  setTimeout(() => d.remove(), 420);
+  setTimeout(() => d.remove(), 480);
 }
 
-// ── Mouse ───────────────────────────────────────────────────────────────────
+// ── Mouse ─────────────────────────────────────────────────────────────────────
 vp.addEventListener('click', e => {
   if (!ready) return;
   const { x, y } = coords(e);
   send({ type: 'click', x, y });
-  kbProxy.focus();
+  kb.focus();
   ripple(e.clientX, e.clientY);
-  setStatus(`Click (${x}, ${y})`);
+  setStatus(`(${x}, ${y})`);
 });
 
-let moveThrottle = 0;
+vp.addEventListener('dblclick', e => {
+  if (!ready) return;
+  const { x, y } = coords(e);
+  send({ type: 'dblclick', x, y });
+});
+
+let lastMove = 0;
 vp.addEventListener('mousemove', e => {
-  if (!ready || Date.now() - moveThrottle < 50) return;
-  moveThrottle = Date.now();
+  if (!ready || Date.now() - lastMove < 40) return;
+  lastMove = Date.now();
   const { x, y } = coords(e);
   send({ type: 'mousemove', x, y });
-  setStatus(`${x}, ${y}`);
 });
 
 vp.addEventListener('wheel', e => {
@@ -249,44 +280,59 @@ vp.addEventListener('wheel', e => {
 
 vp.addEventListener('contextmenu', e => e.preventDefault());
 
-// ── Keyboard ────────────────────────────────────────────────────────────────
-kbProxy.addEventListener('keydown', e => {
+// ── Keyboard ──────────────────────────────────────────────────────────────────
+kb.addEventListener('keydown', e => {
   if (!ready) return;
   if (e.key === 'Tab') e.preventDefault();
   send({ type: 'keydown', key: e.key });
 });
-kbProxy.addEventListener('keyup', e => {
+kb.addEventListener('keyup', e => {
   if (!ready) return;
   send({ type: 'keyup', key: e.key });
 });
 
-// ── URL bar ─────────────────────────────────────────────────────────────────
+// Keep focus on kb after clicks so typing works
+vp.addEventListener('mousedown', e => {
+  e.preventDefault();
+  setTimeout(() => kb.focus(), 0);
+});
+
+// ── URL bar ───────────────────────────────────────────────────────────────────
 urlBar.addEventListener('focus', () => urlBar.select());
 urlBar.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
-  let url = urlBar.value.trim();
-  if (!url) return;
-  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-  send({ type: 'navigate', url });
-  startLoad('Loading…');
-  urlBar.blur(); kbProxy.focus();
+  navigate(urlBar.value);
+  urlBar.blur(); kb.focus();
 });
 
-// ── Nav buttons ──────────────────────────────────────────────────────────────
-document.getElementById('btnBack').addEventListener('click', () => { send({ type: 'back' }); startLoad(); });
-document.getElementById('btnFwd').addEventListener('click',  () => { send({ type: 'forward' }); startLoad(); });
-document.getElementById('btnReload').addEventListener('click', () => { send({ type: 'reload' }); startLoad('Reloading…'); });
+function navigate(raw) {
+  let url = raw.trim();
+  if (!url) return;
+  // If no dot and no slash, treat as search query
+  if (!/[\.\/:]/.test(url)) url = 'https://www.google.com/search?q=' + encodeURIComponent(url);
+  else if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  send({ type: 'navigate', url });
+  startLoad();
+}
 
-// ── Bookmarks ────────────────────────────────────────────────────────────────
+// ── Nav buttons ───────────────────────────────────────────────────────────────
+btnBack.addEventListener('click', () => { send({ type: 'back' }); startLoad(); });
+btnFwd.addEventListener('click',  () => { send({ type: 'forward' }); startLoad(); });
+btnReload.addEventListener('click', () => { send({ type: 'reload' }); startLoad(); });
+
+// ── Bookmarks ─────────────────────────────────────────────────────────────────
 document.querySelectorAll('.bm[data-url]').forEach(el =>
-  el.addEventListener('click', () => {
-    const url = el.dataset.url;
-    send({ type: 'navigate', url });
-    urlBar.value = url;
-    startLoad('Loading…');
-    kbProxy.focus();
-  })
+  el.addEventListener('click', () => { navigate(el.dataset.url); kb.focus(); })
 );
+
+// ── Keyboard shortcuts ────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (document.activeElement === urlBar) return;
+  if (e.altKey && e.key === 'ArrowLeft')  { send({ type: 'back' }); startLoad(); }
+  if (e.altKey && e.key === 'ArrowRight') { send({ type: 'forward' }); startLoad(); }
+  if (e.key === 'F5') { send({ type: 'reload' }); startLoad(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'l') { urlBar.focus(); e.preventDefault(); }
+});
 </script>
 </body>
 </html>
